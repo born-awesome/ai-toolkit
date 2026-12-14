@@ -36,3 +36,33 @@ class TestTools(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestNewTools(unittest.TestCase):
+    def test_context_pack(self):
+        import tempfile
+        from context_pack import pack
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "a.py"), "w").write("print(1)")
+            open(os.path.join(d, "b.png"), "wb").write(b"\x89PNG")
+            md, inc, skip = pack(d, budget_chars=10000)
+            self.assertEqual(inc, ["a.py"])
+            self.assertIn("print(1)", md)
+
+    def test_agent_memory(self):
+        import tempfile
+        from agent_memory import add, search
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "m.jsonl")
+            add("用户喜欢短句", ["偏好"], p)
+            add("仓库名 ai-toolkit", ["项目"], p)
+            self.assertEqual(len(search("短句", p)), 1)
+            self.assertEqual(len(search("偏好", p)), 1)
+
+    def test_skill_scaffold(self):
+        import tempfile
+        from skill_scaffold import scaffold, slugify
+        self.assertEqual(slugify("My Skill!"), "my-skill")
+        with tempfile.TemporaryDirectory() as d:
+            path = scaffold("demo-skill", "演示", d)
+            self.assertTrue(os.path.exists(path))

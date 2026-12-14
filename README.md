@@ -36,6 +36,35 @@ python tools/json_repair.py 模型输出.txt --out result.json
 python tools/prompt_template.py prompts/短视频口播稿.txt --var 主题=减肥 --var 时长=60 --var 风格=幽默
 ```
 
+### 5. 项目上下文打包 `tools/context_pack.py`
+把整个项目文件夹打包成一份 Markdown 整份喂给 AI，自动跳过二进制和超大文件，按 token 预算装。
+
+```bash
+python tools/context_pack.py ./my-project --budget 30000 --out context.md
+```
+
+### 6. Agent 本地记忆本 `tools/agent_memory.py`
+给 AI Agent 的长期记忆：记、搜、列、导出，一个 JSONL 文件带走。
+
+```bash
+python tools/agent_memory.py add "用户喜欢短句回复" --tags 偏好
+python tools/agent_memory.py search 短句
+```
+
+### 7. 批量调用大模型 `tools/llm_batch.py`
+CSV 一列问题逐行问模型、结果写回，断点续跑。兼容 OpenAI 格式接口（DeepSeek、通义、Kimi、本地 Ollama 都行），密钥只读环境变量。
+
+```bash
+python tools/llm_batch.py questions.csv --base-url https://api.deepseek.com/v1 --model deepseek-chat
+```
+
+### 8. Agent 技能脚手架 `tools/skill_scaffold.py`
+一键生成技能文件夹和 SKILL.md 骨架，给 AI 编程工具装新本事。
+
+```bash
+python tools/skill_scaffold.py my-skill --desc "这个技能干什么"
+```
+
 ## 说明
 
 - 需要 Python 3.8 以上，Windows / macOS / Linux 都能跑。
