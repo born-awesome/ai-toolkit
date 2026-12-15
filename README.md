@@ -65,6 +65,17 @@ python tools/llm_batch.py questions.csv --base-url https://api.deepseek.com/v1 -
 python tools/skill_scaffold.py my-skill --desc "这个技能干什么"
 ```
 
+### 9. 提示词回归测试 `tools/prompt_regress.py`
+改提示词之前先跑一遍固定用例，别把原来好用的输出改坏。
+用例写成 JSONL（应包含/不应包含/正则/JSON 字段），
+可以在线调 OpenAI 兼容接口，也可以离线回放存下来的输出；
+还能存基线，下次自动标出新失败的用例。
+
+```bash
+python tools/prompt_regress.py cases.jsonl --responses outputs.jsonl
+python tools/prompt_regress.py cases.jsonl --base-url https://api.deepseek.com/v1 --model deepseek-chat --save-baseline baseline.json
+```
+
 ## 说明
 
 - 需要 Python 3.8 以上，Windows / macOS / Linux 都能跑。

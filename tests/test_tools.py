@@ -66,3 +66,29 @@ class TestNewTools(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = scaffold("demo-skill", "演示", d)
             self.assertTrue(os.path.exists(path))
+
+
+class TestPromptRegress(unittest.TestCase):
+    def test_check_case(self):
+        from prompt_regress import check_case
+        case = {"expect_contains": ["你好"], "expect_not_contains": ["抱歉"],
+                "expect_regex": "^.{1,50}$"}
+        self.assertEqual(check_case(case, "你好，今天怎么样？"), [])
+        self.assertEqual(len(check_case(case, "抱歉，我不知道")), 2)
+        self.assertEqual(check_case(case, None), ["没有拿到输出"])
+
+    def test_json_keys(self):
+        from prompt_regress import check_case
+        case = {"expect_json_keys": ["title", "body"]}
+        self.assertEqual(check_case(case, '{"title": "t", "body": "b"}'), [])
+        self.assertIn("JSON 缺少字段: body",
+                      check_case(case, '{"title": "t"}'))
+        self.assertIn("输出不是合法 JSON", check_case(case, "不是 JSON"))
+
+    def test_run_offline(self):
+        from prompt_regress import run
+        cases = [{"name": "a", "prompt": "p", "expect_contains": ["x"]},
+                 {"name": "b", "prompt": "p", "expect_contains": ["y"]}]
+        outputs = {"a": "x!", "b": "z"}
+        results = run(cases, lambda c: outputs[c["name"]])
+        self.assertEqual([r["passed"] for r in results], [True, False])
