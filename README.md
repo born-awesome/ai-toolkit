@@ -3,6 +3,11 @@
 用大模型（ChatGPT、Claude、DeepSeek、通义等）时顺手的小工具，
 纯 Python 标准库，不用装依赖，全部本地运行，不上传你的文件。
 
+*AI / LLM utilities in pure Python (stdlib only, runs locally): token
+estimator, text chunker, JSON repair, prompt templates, project context
+packer, agent memory, batch LLM calls, agent skill scaffold, prompt
+regression testing, secret & privacy scanner.*
+
 ## 工具列表
 
 ### 1. Token 与成本估算 `tools/token_estimate.py`
@@ -76,8 +81,19 @@ python tools/prompt_regress.py cases.jsonl --responses outputs.jsonl
 python tools/prompt_regress.py cases.jsonl --base-url https://api.deepseek.com/v1 --model deepseek-chat --save-baseline baseline.json
 ```
 
+### 10. 密钥与隐私扫描 `tools/secret_scan.py`
+发文件、推仓库、把日志贴给 AI 之前，先扫一遍有没有漏进去的钥匙：
+Telegram bot token、sk- 密钥、GitHub token、AWS Key、私钥、写死的
+api_key/password 赋值都能认；只报位置和种类，原值打码不外露。
+加 `--pii` 连手机号、邮箱一起扫；`--redact-dir` 另外写一份打码副本。
+
+```bash
+python tools/secret_scan.py ./my-project
+python tools/secret_scan.py 日志.txt --pii --redact-dir 脱敏后/
+```
+
 ## 说明
 
 - 需要 Python 3.8 以上，Windows / macOS / Linux 都能跑。
-- 全部本地运行，不联网、不上传。
+- 默认本地运行、不上传；批量调用、提示词回归的在线模式只在你主动填接口时才联网。
 - 有问题或想要新工具，欢迎提 Issue。

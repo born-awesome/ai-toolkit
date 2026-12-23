@@ -92,3 +92,47 @@ class TestPromptRegress(unittest.TestCase):
         outputs = {"a": "x!", "b": "z"}
         results = run(cases, lambda c: outputs[c["name"]])
         self.assertEqual([r["passed"] for r in results], [True, False])
+
+
+class TestSecretScan(unittest.TestCase):
+    def test_finds_and_masks(self):
+        from secret_scan import scan_text
+        fake_bot = "123456789" + ":" + "A" * 35
+        fake_key = "sk-" + "b" * 32
+        text = f"日志一行\ntoken 是 {fake_bot}\nkey={fake_key}\n"
+        found = scan_text(text)
+        self.assertEqual([k for _, k, _ in found],
+                         ["Telegram bot token", "OpenAI 风格密钥"])
+        for _, _, masked in found:
+            self.assertIn("***", masked)
+            self.assertNotIn(fake_bot, masked)
+            self.assertNotIn(fake_key, masked)
+
+    def test_placeholder_and_allow_line_skipped(self):
+        from secret_scan import scan_text
+        fake_key = "sk-" + "c" * 32
+        text = ('api_key = "your-api-key-here"\n'
+                 f"示例 {fake_key}  # secret-scan: allow\n"
+                 "password = os.environ.get('PW')\n")
+        self.assertEqual(scan_text(text), [])
+
+    def test_hardcoded_assignment(self):
+        from secret_scan import scan_text
+        found = scan_text('api_key = "' + "abcd1234" + 'efgh5678"\n')
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0][1], "写死的密钥赋值")
+
+    def test_pii_only_when_asked(self):
+        from secret_scan import scan_text
+        text = "电话 138" + "12345678，邮箱 someone@example.com\n"
+        self.assertEqual(scan_text(text), [])
+        kinds = [k for _, k, _ in scan_text(text, pii=True)]
+        self.assertEqual(kinds, ["手机号", "邮箱"])
+
+    def test_redact(self):
+        from secret_scan import redact_text, scan_text
+        fake_key = "sk-" + "d" * 32
+        out = redact_text(f"key 是 {fake_key}，别外传\n")
+        self.assertNotIn(fake_key, out)
+        self.assertIn("[已脱敏:OpenAI 风格密钥]", out)
+        self.assertEqual(scan_text(out), [])
